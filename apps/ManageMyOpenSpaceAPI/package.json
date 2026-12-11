@@ -7,7 +7,10 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx --watch --env-file .env src/index.ts"
+    "dev": "tsx --watch --env-file .env src/index.ts",
+    "build": "tsc --project tsconfig.json",
+    "start": "node --env-file=.env dist/index.js",
+    "start:prod":"node index.js"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

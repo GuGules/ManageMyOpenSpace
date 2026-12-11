@@ -1,0 +1,30 @@
+services:
+  db:
+    image: mongo:latest
+    ports:
+      -"27017:27017"
+    restart: never
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: user1
+      MONGO_INITDB_ROOT_PASSWORD: P@ssw0rd
+  backend:
+    depends_on:
+      - db
+    build: 
+      context: apps/ManageMyOpenSpaceAPI
+      dockerfile: Dockerfile
+    environment:
+      API_PORT: 3000
+      MONGO_USER: user1
+      MONGO_PASS: P@ssw0rd
+    ports:
+      - "3000:3000"
+  frontend:
+    depends_on:
+      - db
+      - backend
+    build: 
+      context: apps/ManageMyOpenSpaceUI
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
