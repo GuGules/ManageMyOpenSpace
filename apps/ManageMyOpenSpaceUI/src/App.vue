@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import OpenSpaceView from './components/OpenSpaceView.vue'
 </script>
 
 <template>
-  <HelloWorld />
+  <OpenSpaceView />
 </template>
