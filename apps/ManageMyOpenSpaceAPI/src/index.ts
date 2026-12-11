@@ -1,10 +1,10 @@
 import express, { Request, Response } from "express";
+import helloController from "./controllers/helloController";
 
 const app = express()
 
-app.get("/hello-world", (req: Request, res: Response) => {
-    res.send("Hello World !!");
-})
+app.use(helloController, "/hello");
+app.use()
 
 const port = process.env.API_PORT ?? 3000
 app.listen(port, () => {

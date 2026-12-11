@@ -1,5 +1,21 @@
-# Vue 3 + TypeScript + Vite
+# Manage My OpenSpace
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Le frontend Vue affiche une carte isométrique de l'openspace, composée d'une grille et de mobilier indépendant. Sélectionnez un élément à la souris, au toucher ou au clavier pour l'inspecter. Le bouton « Agrandir la carte » permet de voir les détails ; la carte agrandie défile horizontalement.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+La carte est actuellement statique : elle ne représente pas encore l'état d'une partie et ne permet pas de déplacer ou d'acheter du mobilier.
+
+Le bouton « Personnes » ouvre la liste des employés et des candidats. L'équipe est limitée au nombre de bureaux disponibles. Après un licenciement, la personne redevient candidate au bout de cinq minutes réelles, même si le jeu est fermé entre-temps. L'équipe est sauvegardée dans le stockage local du navigateur ; elle n'est pas partagée entre appareils ni sauvegardée dans l'API.
+
+Un symbole vert signale les bureaux occupés. Ils sont marqués dans l'ordre de la carte selon l'effectif, sans attribution individuelle à un employé.
+
+Depuis la racine du dépôt :
+
+```sh
+npm run dev --workspace managemyopenspaceui
+```
+
+Pour tester les règles de gestion du personnel avec Node.js 24 :
+
+```sh
+node --test apps/ManageMyOpenSpaceUI/tests/people.test.mjs
+```
