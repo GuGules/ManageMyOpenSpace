@@ -2,7 +2,7 @@ services:
   db:
     image: mongo:latest
     ports:
-      -"27017:27017"
+      - "27017:27017"
     restart: never
     environment:
       MONGO_INITDB_ROOT_USERNAME: user1
