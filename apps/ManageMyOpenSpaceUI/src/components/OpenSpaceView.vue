@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import PeoplePanel from './PeoplePanel.vue'
+import { changeEmployment, initialPeople, parsePeople, peopleStorageKey } from '../people'
+import type { Person } from '../people'
 
 type FurnitureKind = 'desk' | 'plant' | 'sofa' | 'meeting' | 'shelf' | 'coffee' | 'printer'
 
@@ -33,8 +36,17 @@ const furniture: Furniture[] = [
 
 const selectedId = ref<string | null>(null)
 const isZoomed = ref(false)
+const isPeopleOpen = ref(false)
+const people = ref<Person[] | null>(null)
+const peopleError = ref<string | null>(null)
+const now = ref(Date.now())
 const selected = computed(() => furniture.find((item) => item.id === selectedId.value))
-const deskCount = furniture.filter((item) => item.kind === 'desk').length
+const desks = furniture.filter((item) => item.kind === 'desk')
+const deskCount = desks.length
+const teamCount = computed(() => people.value?.filter((person) => person.employed).length)
+const occupiedDeskIds = computed(() => teamCount.value === undefined
+  ? null
+  : new Set(desks.slice(0, teamCount.value).map((desk) => desk.id)))
 const tiles = Array.from({ length: columns * rows }, (_, index) => ({
   x: index % columns,
   y: Math.floor(index / columns),
@@ -48,6 +60,74 @@ function position(x: number, y: number) {
 function selectFurniture(id: string) {
   selectedId.value = selectedId.value === id ? null : id
 }
+
+function deskStatus(id: string) {
+  if (occupiedDeskIds.value === null) return 'état inconnu'
+  return occupiedDeskIds.value.has(id) ? 'occupé' : 'libre'
+}
+
+function readPeople(): Person[] {
+  const saved = localStorage.getItem(peopleStorageKey)
+  return saved === null ? initialPeople() : parsePeople(saved)
+}
+
+function loadPeople() {
+  try {
+    people.value = readPeople()
+    peopleError.value = null
+  } catch (error) {
+    console.error('Impossible de charger le personnel.', error)
+    people.value = null
+    peopleError.value = 'Impossible de charger le personnel enregistré. Vérifiez le stockage du navigateur.'
+  }
+}
+
+function updateEmployment(id: string, employ: boolean) {
+  let latest: Person[]
+  try {
+    latest = readPeople()
+  } catch (error) {
+    console.error('Impossible de charger le personnel.', error)
+    people.value = null
+    peopleError.value = 'Impossible de charger le personnel enregistré. Vérifiez le stockage du navigateur.'
+    return
+  }
+
+  let updated: Person[]
+  try {
+    updated = changeEmployment(latest, id, employ, deskCount, Date.now())
+  } catch (error) {
+    people.value = latest
+    peopleError.value = error instanceof Error ? error.message : 'Impossible de modifier le personnel.'
+    return
+  }
+
+  try {
+    localStorage.setItem(peopleStorageKey, JSON.stringify({ version: 1, people: updated }))
+    people.value = updated
+    peopleError.value = null
+    now.value = Date.now()
+  } catch (error) {
+    console.error('Impossible de sauvegarder le personnel.', error)
+    people.value = latest
+    peopleError.value = 'Impossible de sauvegarder le personnel. La modification n’a pas été appliquée.'
+  }
+}
+
+function handleStorage(event: StorageEvent) {
+  if (event.key === peopleStorageKey || event.key === null) loadPeople()
+}
+
+let timer: ReturnType<typeof setInterval>
+onMounted(() => {
+  loadPeople()
+  timer = setInterval(() => { now.value = Date.now() }, 1000)
+  window.addEventListener('storage', handleStorage)
+})
+onUnmounted(() => {
+  clearInterval(timer)
+  window.removeEventListener('storage', handleStorage)
+})
 </script>
 
 <template>
@@ -62,7 +142,7 @@ function selectFurniture(id: string) {
       </div>
       <div class="game__summary hud-panel" aria-label="Résumé du bureau">
         <span><span class="game__summary-icon" aria-hidden="true">▣</span> {{ deskCount }} postes</span>
-        <span><span class="game__summary-icon" aria-hidden="true">✦</span> {{ furniture.length }} éléments</span>
+        <span><span class="game__summary-icon" aria-hidden="true">♟</span> {{ teamCount ?? '—' }} employés</span>
       </div>
       <div class="game__guide hud-panel">
         <span class="game__guide-icon" aria-hidden="true">!</span>
@@ -186,7 +266,7 @@ function selectFurniture(id: string) {
             :class="{ 'map-object--selected': selectedId === item.id }"
             role="button"
             tabindex="0"
-            :aria-label="item.name"
+            :aria-label="item.kind === 'desk' ? `${item.name}, ${deskStatus(item.id)}` : item.name"
             :aria-pressed="selectedId === item.id"
             @click="selectFurniture(item.id)"
             @keydown.enter.prevent="selectFurniture(item.id)"
@@ -194,6 +274,11 @@ function selectFurniture(id: string) {
           >
             <polygon class="map-object__highlight" points="0,-23 46,0 0,23 -46,0" />
             <use :href="`#${item.kind}`" x="-42" y="-70" width="84" height="100" />
+            <g v-if="item.kind === 'desk' && occupiedDeskIds?.has(item.id)" class="map-object__occupied" aria-hidden="true">
+              <circle cx="23" cy="-52" r="13" fill="#27854d" stroke="#fff" stroke-width="3" />
+              <circle cx="23" cy="-56" r="3.5" fill="#fff" />
+              <path d="M16-46c0-4 3-6 7-6s7 2 7 6Z" fill="#fff" />
+            </g>
           </g>
         </svg>
       </div>
@@ -203,12 +288,24 @@ function selectFurniture(id: string) {
         <span>Bureau<small>Vue isométrique</small></span>
       </div>
 
+      <button type="button" class="people-open hud-panel" aria-haspopup="dialog" @click="now = Date.now(); isPeopleOpen = true">
+        <span aria-hidden="true">♟</span> Personnes
+      </button>
+
+      <p v-if="peopleError && !isPeopleOpen" class="people-alert hud-panel" role="alert">{{ peopleError }}</p>
+
+      <div class="openspace__legend hud-panel">
+        <span class="openspace__legend-icon" aria-hidden="true">●</span>
+        Bureau occupé
+      </div>
+
       <div class="openspace__details hud-panel" aria-live="polite">
         <template v-if="selected">
           <span class="openspace__details-icon" aria-hidden="true">✦</span>
           <div>
             <h3>{{ selected.name }}</h3>
             <p>{{ selected.description }}</p>
+            <p v-if="selected.kind === 'desk'">Poste {{ deskStatus(selected.id) }}.</p>
           </div>
           <button type="button" class="openspace__close" aria-label="Fermer les détails" @click="selectedId = null">×</button>
         </template>
@@ -219,5 +316,15 @@ function selectFurniture(id: string) {
         {{ isZoomed ? 'Afficher toute la carte' : 'Agrandir la carte' }}
       </button>
     </section>
+    <PeoplePanel
+      v-if="isPeopleOpen"
+      :people="people ?? []"
+      :now="now"
+      :desk-count="deskCount"
+      :error="peopleError"
+      :can-manage="people !== null"
+      @close="isPeopleOpen = false"
+      @change="updateEmployment"
+    />
   </main>
 </template>

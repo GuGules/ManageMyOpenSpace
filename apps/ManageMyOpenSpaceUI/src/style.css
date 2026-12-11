@@ -201,6 +201,217 @@ button {
   font-size: 0.65rem;
 }
 
+.people-open {
+  position: absolute;
+  top: calc(25% + 82px);
+  left: 18px;
+  min-width: 170px;
+  padding: 12px;
+  color: #fff;
+  text-align: left;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.people-open span {
+  margin-right: 10px;
+  color: #a6d9fc;
+  font-size: 1.3rem;
+}
+
+.people-alert {
+  position: absolute;
+  right: 18px;
+  bottom: 86px;
+  max-width: 350px;
+  padding: 10px 14px;
+  color: #ffe4c7;
+  font-size: 0.8rem;
+}
+
+.openspace__legend {
+  position: absolute;
+  right: 18px;
+  bottom: 86px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.openspace__legend-icon {
+  color: #6bdb95;
+  margin-right: 5px;
+}
+
+.people-alert + .openspace__legend {
+  bottom: 155px;
+}
+
+.people-dialog {
+  width: min(620px, calc(100% - 24px));
+  max-height: min(780px, calc(100% - 24px));
+  border: 3px solid #41648a;
+  border-radius: 14px;
+  padding: 0;
+  background: #203657;
+  color: #f4f8ff;
+  box-shadow: 0 15px 50px #10203599;
+}
+
+.people-dialog::backdrop {
+  background: #0b1828b8;
+}
+
+.people-dialog__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 16px;
+}
+
+.people-dialog__header h2,
+.people-dialog__eyebrow,
+.people-dialog__subtitle {
+  margin: 0;
+}
+
+.people-dialog__eyebrow {
+  margin-bottom: 4px;
+  color: #aac3dc;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.people-dialog__subtitle {
+  margin-top: 5px;
+  color: #c7d9ed;
+  font-size: 0.85rem;
+}
+
+.people-dialog__close {
+  align-self: flex-start;
+  border: 0;
+  border-radius: 8px;
+  padding: 2px 10px;
+  background: #385676;
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.people-dialog__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 24px 16px;
+}
+
+.people-dialog__filters button {
+  border: 1px solid #6483a2;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #294464;
+  color: #fff;
+  cursor: pointer;
+}
+
+.people-dialog__filters button[aria-pressed="true"] {
+  border-color: #b7dff8;
+  background: #b7dff8;
+  color: #1d4165;
+  font-weight: 800;
+}
+
+.people-dialog__notice,
+.people-dialog__error,
+.people-dialog__empty {
+  margin: 0 24px 14px;
+  color: #e9d297;
+  font-size: 0.85rem;
+}
+
+.people-dialog__error {
+  padding: 10px;
+  border-radius: 8px;
+  background: #743d41;
+  color: #fff;
+}
+
+.people-dialog__empty {
+  padding: 16px 0 24px;
+  color: #c7d9ed;
+}
+
+.people-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 24px 24px;
+  list-style: none;
+}
+
+.people-list__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #486586;
+  border-radius: 10px;
+  background: #294464;
+}
+
+.people-list__avatar {
+  display: grid;
+  flex: 0 0 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: #b7dff8;
+  color: #1d4165;
+  font-weight: 800;
+}
+
+.people-list__identity {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.people-list__identity span {
+  color: #c7d9ed;
+  font-size: 0.78rem;
+}
+
+.people-list__action {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #a9dcbb;
+  color: #173c2c;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.people-list__action--fire {
+  background: #f3c5b7;
+  color: #693627;
+}
+
+.people-list__action:disabled {
+  background: #75899c;
+  color: #1f344b;
+  cursor: not-allowed;
+}
+
+.people-open:focus-visible,
+.people-dialog button:focus-visible {
+  outline: 3px solid #ffcd55;
+  outline-offset: 2px;
+}
+
 .openspace__details {
   position: absolute;
   bottom: 20px;
@@ -350,8 +561,24 @@ button {
   }
 
   .openspace__details,
-  .openspace__zoom {
+  .openspace__zoom,
+  .people-open,
+  .people-alert,
+  .openspace__legend {
     position: static;
+  }
+
+  .openspace__legend {
+    margin: 0 10px;
+  }
+
+  .people-open {
+    width: calc(100% - 20px);
+    margin: 0 10px;
+  }
+
+  .people-alert {
+    margin: 0 10px;
   }
 
   .openspace__details {
@@ -363,5 +590,28 @@ button {
 
   .openspace__zoom {
     margin-right: 10px;
+  }
+
+  .people-dialog__header {
+    padding: 18px 16px 14px;
+  }
+
+  .people-dialog__filters {
+    padding: 0 16px 14px;
+  }
+
+  .people-list {
+    padding: 0 16px 16px;
+  }
+
+  .people-dialog__notice,
+  .people-dialog__error,
+  .people-dialog__empty {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .people-list__avatar {
+    display: none;
   }
 }
