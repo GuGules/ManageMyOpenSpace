@@ -1,4 +1,4 @@
-name: Build and deploy API Image
+name: Build and deploy UI Image
 
 on:
   push:
