@@ -1,0 +1,62 @@
+name: Build and deploy API Image
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  
+  generateVersionTag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version_step.outputs.majorMinorPatch }}
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Install GitVersion
+      uses: gittools/actions/gitversion/setup@v4.2.0
+      with:
+        versionSpec: '6.4.x'
+    - name: Determine Version
+      id: version_step # step id used as a reference for output values
+      uses: gittools/actions/gitversion/execute@v4.2.0
+      with:
+        configFilePath: ./.github/config/gitversion.yml
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: generateVersionTag
+    permissions:
+      contents: write
+      packages: write  
+    defaults:
+      run:
+        working-directory: ./apps/api
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Configuration de l’environnement Docker
+        uses: docker/setup-docker-action@v4.5.0
+
+      - name: Connexion au GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construction de l’image docker
+        run: docker build -t managemyopenspaceapi .
+
+      - name: Envoi de l’image docker sur le registre GCR
+        run : |
+          docker tag managemyopenspaceapi ghcr.io/gugules/managemyopenspace-api:${{ needs.generateVersionTag.outputs.tag }}
+          docker push ghcr.io/gugules/managemyopenspace-api:${{ needs.generateVersionTag.outputs.tag }}
+          docker tag managemyopenspaceapi ghcr.io/gugules/managemyopenspace-api:latest
+          docker push ghcr.io/gugules/managemyopenspace-api:latest
