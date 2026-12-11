@@ -3,7 +3,7 @@ import helloController from "./controllers/helloController";
 
 const app = express()
 
-app.use(helloController, "/hello");
+app.use("/hello", helloController);
 app.use()
 
 const port = process.env.API_PORT ?? 3000
